@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="2027年2月罗弗敦至特罗姆瑟冬季旅行计划、每日地图路线与四人预算。" />
+  <title>2027 罗弗敦 · 特罗姆瑟冬季行程地图</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="preconnect" href="https://tile.openstreetmap.org" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ6YH8z4pRI3mYb22D6t7qLLEr5A5Q=" crossorigin="" />
+  <style>
+    :root {
+      --ink: #172019;
+      --muted: #627064;
+      --line: #d9e1d8;
+      --paper: #f8faf5;
+      --panel: #ffffff;
+      --sea: #0f766e;
+      --fjord: #1f6feb;
+      --aurora: #39a36e;
+      --snow: #eef6f3;
+      --gold: #b7791f;
+      --danger: #b42318;
+      --shadow: 0 18px 50px rgba(23, 32, 25, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+    }
+
+    a {
+      color: var(--fjord);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .hero {
+      min-height: 70vh;
+      display: grid;
+      align-items: end;
+      padding: 48px 5vw 36px;
+      color: #fff;
+      background:
+        linear-gradient(180deg, rgba(7, 17, 20, 0.18), rgba(7, 17, 20, 0.82)),
+        url("https://images.unsplash.com/photo-1519669417670-68775a50919c?auto=format&fit=crop&w=1800&q=82") center/cover;
+    }
+
+    .hero-inner {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      font-size: 14px;
+      letter-spacing: 0;
+      opacity: 0.9;
+    }
+
+    h1 {
+      max-width: 920px;
+      margin: 0;
+      font-size: clamp(36px, 6vw, 76px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .hero-copy {
+      max-width: 760px;
+      margin: 18px 0 0;
+      font-size: clamp(17px, 2vw, 22px);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 12px;
+      width: min(880px, 100%);
+      margin-top: 30px;
+    }
+
+    .stat {
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(5, 20, 24, 0.42);
+      backdrop-filter: blur(8px);
+      border-radius: 8px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 6px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 13px;
+    }
+
+    .app {
+      width: min(1380px, calc(100% - 32px));
+      margin: 28px auto 60px;
+      display: grid;
+      grid-template-columns: minmax(360px, 520px) minmax(520px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .sidebar,
+    .map-shell,
+    .section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      overflow: hidden;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+    }
+
+    .day-button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 10px;
+      border-radius: 8px;
+      min-width: 58px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .day-button:hover,
+    .day-button.active {
+      border-color: var(--sea);
+      background: var(--sea);
+      color: #fff;
+    }
+
+    .day-list {
+      max-height: 76vh;
+      overflow: auto;
+      padding: 16px;
+    }
+
+    .day-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+
+    .day-card.active {
+      border-color: var(--sea);
+      box-shadow: inset 4px 0 0 var(--sea);
+    }
+
+    .day-card h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .day-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--snow);
+      color: #28534a;
+      font-weight: 650;
+    }
+
+    .timeline {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .timeline li {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
+      padding: 9px 0;
+      border-top: 1px solid #edf1ec;
+    }
+
+    .timeline time {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .timeline strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .note {
+      margin: 12px 0 0;
+      padding: 12px;
+      border-left: 4px solid var(--gold);
+      background: #fff8e7;
+      color: #5b4215;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .map-shell {
+      position: sticky;
+      top: 18px;
+      overflow: hidden;
+    }
+
+    #map {
+      height: 72vh;
+      min-height: 560px;
+      width: 100%;
+      background: #dfe9ee;
+    }
+
+    .map-caption {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--sea);
+    }
+
+    .dot.drive {
+      background: var(--aurora);
+    }
+
+    .dot.ship {
+      background: var(--fjord);
+    }
+
+    .dot.flight {
+      background: var(--danger);
+    }
+
+    .content {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto 80px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .section {
+      padding: 24px;
+    }
+
+    .section h2 {
+      margin: 0 0 16px;
+      font-size: 28px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .info-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .info-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .info-card p,
+    .info-card ul {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .info-card ul {
+      padding-left: 18px;
+    }
+
+    .budget-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .budget-table th,
+    .budget-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .budget-table th {
+      background: var(--snow);
+      color: #28534a;
+    }
+
+    .budget-table td:last-child,
+    .budget-table th:last-child {
+      text-align: right;
+      font-weight: 750;
+    }
+
+    .budget-table tr:last-child td {
+      border-bottom: 0;
+      background: #f7fbf8;
+      font-size: 17px;
+    }
+
+    .priority-list {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      counter-reset: priority;
+    }
+
+    .priority {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+      counter-increment: priority;
+    }
+
+    .priority::before {
+      content: counter(priority);
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      margin-bottom: 12px;
+      background: var(--sea);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .priority strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .priority span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .sources {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .leaflet-popup-content {
+      margin: 12px;
+      min-width: 190px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .popup-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .popup-meta {
+      margin: 0;
+      color: #536258;
+      font-size: 13px;
+    }
+
+    footer {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto 36px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 1040px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .map-shell {
+        position: static;
+        order: -1;
+      }
+
+      #map {
+        min-height: 460px;
+        height: 58vh;
+      }
+
+      .day-list {
+        max-height: none;
+      }
+
+      .grid-3,
+      .priority-list {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hero {
+        min-height: 76vh;
+        padding: 34px 18px 24px;
+      }
+
+      .hero-stats,
+      .grid-3,
+      .priority-list {
+        grid-template-columns: 1fr;
+      }
+
+      .app,
+      .content,
+      footer {
+        width: calc(100% - 20px);
+      }
+
+      .timeline li {
+        grid-template-columns: 76px 1fr;
+        gap: 8px;
+      }
+
+      .section {
+        padding: 18px;
+      }
+
+      .map-caption {
+        grid-template-columns: 1fr;
+      }
+
+      .legend {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">2027/2/9 - 2/16 · Oslo · Lofoten · Tromsø</p>
+      <h1>罗弗敦到特罗姆瑟冬季行程地图</h1>
+      <p class="hero-copy">把 Evenes 取车、罗弗敦三天自驾、Svolvær 登上 Hurtigruten、Tromsø 极光与雪橇体验，整理成可分享的网页计划。</p>
+      <div class="hero-stats" aria-label="行程摘要">
+        <div class="stat"><strong>8天</strong><span>含抵达与回国日</span></div>
+        <div class="stat"><strong>6晚酒店</strong><span>另有1晚沿海航行</span></div>
+        <div class="stat"><strong>约¥9-10万</strong><span>四人舒适预算目标</span></div>
+        <div class="stat"><strong>船版优先</strong><span>Svolvær → Tromsø</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="app">
+      <aside class="sidebar" aria-label="每日行程">
+        <nav class="toolbar" aria-label="按日期筛选地图">
+          <button class="day-button active" data-day="all">全部</button>
+          <button class="day-button" data-day="d1">2/9</button>
+          <button class="day-button" data-day="d2">2/10</button>
+          <button class="day-button" data-day="d3">2/11</button>
+          <button class="day-button" data-day="d4">2/12</button>
+          <button class="day-button" data-day="d5">2/13</button>
+          <button class="day-button" data-day="d6">2/14</button>
+          <button class="day-button" data-day="d7">2/15</button>
+        </nav>
+        <div class="day-list" id="dayList"></div>
+      </aside>
+
+      <section class="map-shell" aria-label="路线地图">
+        <div id="map"></div>
+        <div class="map-caption">
+          <span>点击日期可聚焦当天地点；坐标为旅行规划用近似点位，订票与集合点以官方确认地址为准。</span>
+          <div class="legend" aria-label="地图图例">
+            <span><i class="dot drive"></i>自驾</span>
+            <span><i class="dot ship"></i>邮轮/船</span>
+            <span><i class="dot flight"></i>航班</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="content">
+      <section class="section">
+        <h2>路线判断</h2>
+        <div class="grid-3">
+          <article class="info-card">
+            <h3>推荐主线</h3>
+            <p>2/12 晚上从 Svolvær 搭乘 Hurtigruten，2/13 到 Tromsø。它不是普通渡轮，而是沿海客船短航段。</p>
+          </article>
+          <article class="info-card">
+            <h3>为什么值得</h3>
+            <p>少一晚 Tromsø 酒店，同时把交通变成 Lofoten、Vesterålen 与北极海岸夜航体验。</p>
+          </article>
+          <article class="info-card">
+            <h3>价格阈值</h3>
+            <p>四人船票若不超过 ¥4,000 很值得；¥5,000-6,000 可考虑；¥8,000+ 则优先飞机加酒店。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>四人预算</h2>
+        <table class="budget-table">
+          <thead>
+            <tr><th>项目</th><th>预算</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>国际机票</td><td>¥24,000</td></tr>
+            <tr><td>欧洲内陆航班</td><td>¥8,000-12,000</td></tr>
+            <tr><td>Lofoten 租车 3 天</td><td>¥5,000-7,000</td></tr>
+            <tr><td>Svolvær 住宿 2 晚</td><td>¥5,000-7,000</td></tr>
+            <tr><td>Reine / Hamnøy 住宿 1 晚</td><td>¥2,000-3,500</td></tr>
+            <tr><td>Hurtigruten 航段</td><td>¥3,000-6,000</td></tr>
+            <tr><td>Tromsø 住宿 2 晚</td><td>¥4,000-6,000</td></tr>
+            <tr><td>Oslo 机场酒店</td><td>¥1,500-2,000</td></tr>
+            <tr><td>极光追猎 2 次</td><td>¥6,000-9,000</td></tr>
+            <tr><td>狗拉雪橇</td><td>¥5,000-7,000</td></tr>
+            <tr><td>驯鹿体验</td><td>¥4,000-5,500</td></tr>
+            <tr><td>餐饮</td><td>¥14,000-18,000</td></tr>
+            <tr><td>保险 / 杂费</td><td>¥3,000</td></tr>
+            <tr><td>合计</td><td>约 ¥84,500-110,000</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section">
+        <h2>预订优先级</h2>
+        <div class="priority-list">
+          <div class="priority"><strong>确认船票</strong><span>优先查 2027/2/12 Svolvær → Tromsø 的 Hurtigruten 点对点航段。</span></div>
+          <div class="priority"><strong>锁 Tromsø 酒店</strong><span>2/13、2/14 住市中心 Harbour / Storgata 附近最方便。</span></div>
+          <div class="priority"><strong>比较异地租车</strong><span>Evenes Airport 取车，Svolvær 市区或机场还车。</span></div>
+          <div class="priority"><strong>再定 Lofoten 住宿</strong><span>Svolvær 两晚优先 Svinøya Rorbuer；2/11 优先 Hamnøy。</span></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>住宿与交通建议</h2>
+        <div class="grid-3">
+          <article class="info-card">
+            <h3>Svolvær</h3>
+            <p>Svinøya Rorbuer 适合作为前两晚基地，方便市区、港口、餐厅与 Day 1 环线。</p>
+          </article>
+          <article class="info-card">
+            <h3>Hamnøy / Reine</h3>
+            <p>若重视风景，2/11 优先 Eliassen Rorbuer；想住 Reine 港口可看 Reine Rorbuer 两卧室小屋。</p>
+          </article>
+          <article class="info-card">
+            <h3>租车</h3>
+            <p>四人加四个 28 寸箱，建议 AWD SUV，如 RAV4、XC40、Tiguan、Karoq、Tucson。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>参考链接</h2>
+        <ol class="sources">
+          <li><a href="https://www.icruise.com/itineraries/3-night-lofoten-to-the-norwegian-border-cruise_ms-nordlys_2-12-2027.html" target="_blank" rel="noreferrer">iCruise：2027/2/12 MS Nordlys Svolvær 航段</a></li>
+          <li><a href="https://www.hurtigruten.com/en/cruises?years=2027" target="_blank" rel="noreferrer">Hurtigruten：2027 航线产品</a></li>
+          <li><a href="https://www.hurtigruten.com/en-us/explore-norway/ports/svolvaer" target="_blank" rel="noreferrer">Hurtigruten：Svolvær 港口信息</a></li>
+          <li><a href="https://visitlofoten.com/en/accommodation/rorbus-and-seahouses/eliassen-rorbuer/" target="_blank" rel="noreferrer">Visit Lofoten：Eliassen Rorbuer</a></li>
+          <li><a href="https://www.avinor.no/en/airport/svolvar/info/Car-rental/" target="_blank" rel="noreferrer">Avinor：Svolvær Airport 租车公司</a></li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <footer>© 旅行计划草案 · 地图底图来自 OpenStreetMap · 用于行程沟通与预算比较</footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const days = [
+      {
+        id: "d1",
+        date: "2月9日",
+        title: "OSL → Evenes → Svolvær",
+        mode: "flight",
+        tags: ["抵达", "取车", "入住 Svolvær"],
+        points: ["Oslo Airport", "Evenes Airport", "Svolvær"],
+        schedule: [
+          ["12:00", "抵达 Oslo", "预留转机与入境时间。"],
+          ["13:30-15:00", "OSL → Evenes", "飞往 Harstad/Narvik Airport, Evenes。"],
+          ["16:00", "Evenes 取车", "建议 AWD SUV，确认冬胎与异地还车。"],
+          ["16:00-19:30", "Evenes → Svolvær", "冬季夜路不赶，抵达后直接入住。"],
+          ["20:00", "入住", "推荐 Svinøya Rorbuer 或 Svolvær 市区。"]
+        ],
+        note: "这一天目标是顺利落地和安全抵达，不安排额外活动。"
+      },
+      {
+        id: "d2",
+        date: "2月10日",
+        title: "Svolvær + Henningsvær",
+        mode: "drive",
+        tags: ["自驾 Day 1", "渔村", "极光窗口"],
+        points: ["Svolvær", "Kabelvåg", "Henningsvær", "Gimsøy", "Svolvær"],
+        schedule: [
+          ["08:00", "早餐", "从 Svolvær 轻松开始。"],
+          ["09:00", "Svolvær 出发", "沿 E10 往西南。"],
+          ["09:30-10:30", "Kabelvåg", "短停老渔村与海边。"],
+          ["11:00-13:00", "Henningsvær", "核心渔村、港口与午餐前散步。"],
+          ["13:00-14:00", "午餐", "优先选择 Henningsvær 或沿线餐厅。"],
+          ["14:00-16:00", "Gimsøy", "看天气决定海岸线停留。"],
+          ["17:30", "回到 Svolvær", "晚餐后留极光窗口。"],
+          ["20:00-23:00", "极光窗口", "不强行远行，按云量决定。"]
+        ],
+        note: "第一天自驾以适应路况为主，行程留弹性。"
+      },
+      {
+        id: "d3",
+        date: "2月11日",
+        title: "Svolvær → Reine → Hamnøy → Å",
+        mode: "drive",
+        tags: ["自驾 Day 2", "Lofoten 南线", "住 Hamnøy"],
+        points: ["Svolvær", "Reine", "Hamnøy", "Sakrisøy", "Å", "Hamnøy"],
+        schedule: [
+          ["08:00", "Svolvær 出发", "南下前往 Reine 区域。"],
+          ["10:30", "抵达 Reine", "根据路况灵活调整。"],
+          ["11:00-12:00", "Reine", "港口、观景点与短步行。"],
+          ["12:00-13:00", "午餐", "Reine 或周边解决。"],
+          ["13:00-14:00", "Hamnøy", "重点拍摄红色渔屋与 Reinefjord。"],
+          ["14:00-15:00", "Sakrisøy", "短停小岛与海湾。"],
+          ["15:00-16:00", "Å", "罗弗敦最南端渔村。"],
+          ["16:30", "入住 Reine / Hamnøy", "优先 Eliassen Rorbuer。"]
+        ],
+        note: "若特别重视风景，2/11 不一定住 Reine，Hamnøy 的体验更直接。"
+      },
+      {
+        id: "d4",
+        date: "2月12日",
+        title: "Hamnøy / Reine → Svolvær → Hurtigruten",
+        mode: "ship",
+        tags: ["核心日", "还车", "登船"],
+        points: ["Hamnøy", "Reine", "Leknes", "Svolvær", "Svolvær Hurtigruten Pier", "Stamsund"],
+        schedule: [
+          ["07:30", "起床", "早餐后退房。"],
+          ["09:00-12:00", "Hamnøy / Reine → Svolvær", "途中可按天气短停 Leknes、海岸和小渔村。"],
+          ["12:00-13:00", "Svolvær 午餐", "不把下午排满。"],
+          ["13:00-14:00", "Svolvær 市区", "港口、Svolvær Goat、小店、咖啡。"],
+          ["14:00-15:30", "还车", "不要把车留到船上。"],
+          ["15:30-17:30", "自由活动", "整理行李，提前确认码头。"],
+          ["17:30-18:30", "提前晚餐", "上船后减少折腾。"],
+          ["18:30 左右", "前往 Hurtigruten 码头", "Svolvær 码头位置在市中心 Torget 22。"],
+          ["晚上", "登船夜航", "沿 Lofoten、Vesterålen 方向北上。"]
+        ],
+        note: "把一晚酒店换成一次北极沿海航行，是这版路线最有价值的调整。"
+      },
+      {
+        id: "d5",
+        date: "2月13日",
+        title: "船上 → Harstad → Finnsnes → Tromsø",
+        mode: "ship",
+        tags: ["抵达 Tromsø", "市区", "极光追猎"],
+        points: ["Stamsund", "Harstad", "Finnsnes", "Tromsø", "Arctic Cathedral", "Storgata"],
+        schedule: [
+          ["06:30-08:00", "甲板看海岸", "天气好就早起看北极海岸。"],
+          ["08:00", "船上早餐", "继续向 Tromsø 航行。"],
+          ["上午", "Harstad → Finnsnes → Tromsø", "按实际靠港时间调整。"],
+          ["13:00-14:00", "酒店寄存行李", "住 Tromsø 市中心最方便。"],
+          ["14:00-16:00", "Tromsø 市区", "港口、Arctic Cathedral、Storgata、咖啡。"],
+          ["16:00-17:30", "酒店休息", "为夜间活动留体力。"],
+          ["19:00-00:00", "极光追猎", "这天不安排狗拉雪橇。"]
+        ],
+        note: "抵达日保守安排，核心体验留给晚上极光。"
+      },
+      {
+        id: "d6",
+        date: "2月14日",
+        title: "Tromsø 核心体验日",
+        mode: "drive",
+        tags: ["狗拉雪橇", "Fjellheisen", "极光"],
+        points: ["Tromsø", "Fjellheisen", "Arctic Cathedral", "Tromsø"],
+        schedule: [
+          ["08:00", "早餐", "从市中心出发。"],
+          ["09:00-13:00", "Husky Dog Sledding", "核心体验，需提前预订。"],
+          ["13:30-14:30", "午餐", "回市区或活动点附近解决。"],
+          ["14:30-16:00", "酒店休息", "冬季活动后留恢复时间。"],
+          ["16:00-17:30", "Fjellheisen", "看 Tromsø 城市与峡湾夜景。"],
+          ["18:00-20:00", "四人正式晚餐", "建议提前订餐厅。"],
+          ["20:30 以后", "第二次极光追猎", "按天气决定是否出发。"]
+        ],
+        note: "这一天是 Tromsø 的体验密度最高的一天。"
+      },
+      {
+        id: "d7",
+        date: "2月15日",
+        title: "Tromsø → Oslo",
+        mode: "flight",
+        tags: ["返程衔接", "机场酒店", "整理行李"],
+        points: ["Tromsø", "Tromsø Airport", "Oslo Airport"],
+        schedule: [
+          ["08:30", "早餐", "轻松退房。"],
+          ["09:30-11:30", "最后逛 Tromsø", "补买纪念品或咖啡。"],
+          ["11:30-12:30", "午餐", "之后去机场。"],
+          ["13:00", "前往机场", "Tromsø 市区到机场时间较短，但冬季留余量。"],
+          ["14:00-16:00", "Tromsø → Oslo", "飞回 Oslo。"],
+          ["17:00", "入住机场酒店", "为 2/16 回国做衔接。"],
+          ["18:00-21:00", "晚餐与整理行李", "早点休息。"]
+        ],
+        note: "最后一晚住 Oslo 机场酒店，降低国际航班衔接风险。"
+      }
+    ];
+
+    const places = {
+      "Oslo Airport": [60.1939, 11.1004, "奥斯陆机场 OSL"],
+      "Evenes Airport": [68.4913, 16.6781, "Harstad/Narvik Airport, Evenes"],
+      "Svolvær": [68.2342, 14.5683, "Svolvær 市区"],
+      "Kabelvåg": [68.2128, 14.4757, "Kabelvåg"],
+      "Henningsvær": [68.1548, 14.2018, "Henningsvær"],
+      "Gimsøy": [68.3090, 14.2460, "Gimsøy"],
+      "Reine": [67.9325, 13.0896, "Reine"],
+      "Hamnøy": [67.9462, 13.1304, "Hamnøy / Eliassen Rorbuer 区域"],
+      "Sakrisøy": [67.9408, 13.1150, "Sakrisøy"],
+      "Å": [67.8793, 12.9819, "Å i Lofoten"],
+      "Leknes": [68.1475, 13.6115, "Leknes"],
+      "Svolvær Hurtigruten Pier": [68.2334, 14.5667, "Svolvær Hurtigruten 码头 / Torget 22"],
+      "Stamsund": [68.1267, 13.8496, "Stamsund"],
+      "Harstad": [68.7983, 16.5417, "Harstad"],
+      "Finnsnes": [69.2296, 17.9811, "Finnsnes"],
+      "Tromsø": [69.6492, 18.9553, "Tromsø 市中心"],
+      "Arctic Cathedral": [69.6489, 18.9875, "Arctic Cathedral"],
+      "Storgata": [69.6511, 18.9568, "Storgata"],
+      "Fjellheisen": [69.6447, 18.9966, "Fjellheisen"],
+      "Tromsø Airport": [69.6833, 18.9189, "Tromsø Airport TOS"]
+    };
+
+    const modeLabels = {
+      drive: "自驾",
+      ship: "船 / 邮轮",
+      flight: "航班"
+    };
+
+    const modeColors = {
+      drive: "#39a36e",
+      ship: "#1f6feb",
+      flight: "#b42318"
+    };
+
+    const dayList = document.querySelector("#dayList");
+    const buttons = Array.from(document.querySelectorAll(".day-button"));
+    let map;
+    let markerLayer;
+    let routeLayer;
+
+    function buildDayCards() {
+      dayList.innerHTML = days.map(day => `
+        <article class="day-card" id="card-${day.id}" data-day="${day.id}">
+          <h2>${day.date}｜${day.title}</h2>
+          <div class="day-meta">
+            <span class="chip">${modeLabels[day.mode]}</span>
+            ${day.tags.map(tag => `<span class="chip">${tag}</span>`).join("")}
+          </div>
+          <ol class="timeline">
+            ${day.schedule.map(item => `
+              <li>
+                <time>${item[0]}</time>
+                <div><strong>${item[1]}</strong><span>${item[2]}</span></div>
+              </li>
+            `).join("")}
+          </ol>
+          <p class="note">${day.note}</p>
+        </article>
+      `).join("");
+    }
+
+    function pointFor(placeName) {
+      const place = places[placeName];
+      return {
+        name: placeName,
+        latLng: [place[0], place[1]],
+        label: place[2]
+      };
+    }
+
+    function uniquePoints(daySelection) {
+      const selectedDays = daySelection === "all" ? days : days.filter(day => day.id === daySelection);
+      const seen = new Set();
+      const points = [];
+      selectedDays.forEach(day => {
+        day.points.forEach(placeName => {
+          const key = `${day.id}-${placeName}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            points.push({ ...pointFor(placeName), day });
+          }
+        });
+      });
+      return points;
+    }
+
+    function makeIcon(day, index) {
+      const color = modeColors[day.mode];
+      return L.divIcon({
+        className: "custom-marker",
+        html: `<span style="display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:${color};color:#fff;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.28);font-size:12px;font-weight:800;">${index + 1}</span>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+        popupAnchor: [0, -14]
+      });
+    }
+
+    function routeSegments(daySelection) {
+      const selectedDays = daySelection === "all" ? days : days.filter(day => day.id === daySelection);
+      return selectedDays.map(day => ({
+        day,
+        latLngs: day.points.map(pointFor).map(point => point.latLng)
+      }));
+    }
+
+    function renderMap(daySelection = "all") {
+      markerLayer.clearLayers();
+      routeLayer.clearLayers();
+
+      routeSegments(daySelection).forEach(segment => {
+        L.polyline(segment.latLngs, {
+          color: modeColors[segment.day.mode],
+          weight: daySelection === "all" ? 3 : 5,
+          opacity: daySelection === "all" ? 0.54 : 0.9,
+          dashArray: segment.day.mode === "flight" ? "8 10" : segment.day.mode === "ship" ? "2 8" : null
+        }).addTo(routeLayer);
+      });
+
+      const points = uniquePoints(daySelection);
+      points.forEach((point, index) => {
+        L.marker(point.latLng, { icon: makeIcon(point.day, index) })
+          .bindPopup(`<p class="popup-title">${point.label}</p><p class="popup-meta">${point.day.date} · ${point.day.title}</p>`)
+          .addTo(markerLayer);
+      });
+
+      const bounds = L.latLngBounds(points.map(point => point.latLng));
+      if (bounds.isValid()) {
+        map.fitBounds(bounds.pad(0.18), { animate: true, maxZoom: daySelection === "all" ? 7 : 10 });
+      }
+
+      document.querySelectorAll(".day-card").forEach(card => {
+        card.classList.toggle("active", daySelection !== "all" && card.dataset.day === daySelection);
+      });
+    }
+
+    function setActiveDay(daySelection) {
+      buttons.forEach(button => button.classList.toggle("active", button.dataset.day === daySelection));
+      renderMap(daySelection);
+      if (daySelection !== "all") {
+        document.querySelector(`#card-${daySelection}`).scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: true }).setView([68.5, 16], 6);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
+      markerLayer = L.layerGroup().addTo(map);
+      routeLayer = L.layerGroup().addTo(map);
+      renderMap("all");
+    }
+
+    buildDayCards();
+    initMap();
+
+    buttons.forEach(button => {
+      button.addEventListener("click", () => setActiveDay(button.dataset.day));
+    });
+
+    document.querySelectorAll(".day-card").forEach(card => {
+      card.addEventListener("click", () => setActiveDay(card.dataset.day));
+    });
+  </script>
+</body>
+</html>
